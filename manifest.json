@@ -7,7 +7,7 @@
     "default_popup": "index.html",
     "default_icon": "icon.png"
   },
-  "permissions": ["clipboardWrite", "scripting"],
+  "permissions": ["clipboardWrite", "scripting", "storage", "activeTab"],
   "host_permissions": ["https://int.dev.louisa.ai/*", "http://localhost:8081/*"],
   "content_scripts": [
     {

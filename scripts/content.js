@@ -29,11 +29,18 @@ function showNotification(message) {
 }
 
 function getHeaders() {
-    var token = localStorage.getItem('CognitoIdentityServiceProvider.accessToken');
-    navigator.clipboard.writeText(token).then(() => {
-        showNotification("Copied successfully!");
-    }, () => {
-        showNotification("Failed to copy");
+    // Check if auto-clipboard is enabled
+    chrome.storage.sync.get(['autoClipboardEnabled'], function(result) {
+        if (result.autoClipboardEnabled !== false) { // Default to true if not set
+            var token = localStorage.getItem('CognitoIdentityServiceProvider.accessToken');
+            if (token) {
+                navigator.clipboard.writeText(token).then(() => {
+                    showNotification("Token copied to clipboard!");
+                }, () => {
+                    showNotification("Failed to copy token");
+                });
+            }
+        }
     });
 }
 
@@ -58,6 +65,10 @@ function autoClickCancel() {
 function setupExpandingButtonPairs() {
     const baseExpandButton = '/html/body/div[1]/section/div[2]/div[2]/div[4]/section/div/span[1]/div/div/div/span[INDEX]/div/div/button[1]';
     const baseCorrespondingButton = '/html/body/div[1]/section/div[2]/div[2]/div[4]/section/div/span[1]/div/div/div/span[INDEX]/div/div[2]/div/div[1]/div[1]/div[2]/button';
+
+    function getElementByXPath(xpath) {
+        return document.evaluate(xpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue;
+    }
 
     function setupButtonPair(index) {
         const expandButtonXPath = baseExpandButton.replace('[INDEX]', index);
@@ -142,15 +153,12 @@ function setupAuthFlow() {
 }
 
 function autoFillInputFields() {
-    // Common pattern in the selectors: input fields within operation containers
     const basePattern = "div.no-margin > div > div.opblock-section > div.parameters-container > div > table > tbody > tr:nth-child(1) > td.parameters-col_description > input[type=text]";
     
-    // List of operation containers that need the "nonprod_dev" value
     const operationContainers = [
         "#operations-groups-routing-controller-exploreGroups",
         "#operations-groups-routing-controller-getJoinRequests",
         "#operations-news-routing-controller-getExternalPersonFollowSuggestionsForUserId"
-        // Add more container selectors as needed
     ];
 
     function fillInputField(container) {
@@ -163,10 +171,8 @@ function autoFillInputFields() {
         }
     }
 
-    // Initial check for existing fields
     operationContainers.forEach(container => fillInputField(container));
 
-    // Set up observer to watch for dynamically added fields
     const observer = new MutationObserver(() => {
         operationContainers.forEach(container => fillInputField(container));
     });
@@ -176,7 +182,6 @@ function autoFillInputFields() {
         subtree: true
     });
 
-    // Cleanup after 30 seconds
     setTimeout(() => observer.disconnect(), 30000);
 }
 
@@ -185,7 +190,7 @@ getHeaders();
 function init() {
     autoClickCancel();
     setupAuthFlow();
-    autoFillInputFields(); // Add the new function to init
+    autoFillInputFields();
 }
 
 init();
