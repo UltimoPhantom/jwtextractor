@@ -1,0 +1,19 @@
+{
+  "name": "JWT Extractor",
+  "description": "JWT token copy by keyboard shortcut",
+  "version": "1.0",
+  "manifest_version": 3,
+  "action": {
+    "default_popup": "index.html",
+    "default_icon": "icon.png"
+  },
+  "permissions": ["clipboardWrite", "scripting"],
+  "host_permissions": ["https://int.dev.louisa.ai/*", "http://localhost:8081/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://int.dev.louisa.ai/*", "http://localhost:8081/*", "https://localhost:9443/webjars/*"],
+      "js": ["scripts/content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
